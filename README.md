@@ -24,7 +24,7 @@ The **MA-IMS (Multi-Agent Incident Management System)** is an autonomous ITIL-co
 ## 📐 System Architecture
 
 ```text
-                    MA-IMS ARCHITECTURE (Latrache et al. 2015)
+                    MA-IMS ARCHITECTURE 
                                      │
                                      ▼
                             ┌─────────────────┐
