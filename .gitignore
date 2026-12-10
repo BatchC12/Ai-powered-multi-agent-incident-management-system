@@ -39,3 +39,9 @@ remediation/__pycache__/
 .vscode/
 .idea/
 .DS_Store
+~$*
+
+# Large External Datasets
+backend/datasets/**/*.csv
+backend/datasets/**/*.xlsx
+backend/datasets/**/*.zip
