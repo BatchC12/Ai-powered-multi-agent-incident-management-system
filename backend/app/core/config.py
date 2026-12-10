@@ -22,6 +22,11 @@ class Settings(BaseSettings):
     MATCHMAKING_TFACTOR: float = 1.0   # Type factor
     # Threshold = 3 * sum(factors) → exact match on all tags
     MATCHMAKING_THRESHOLD: float = 12.0
+    # Hybrid S_hyb = alpha * (Sim / (3*sum(w_k))) + (1 - alpha) * cos+(e(IQ_d), e(SI_d))
+    MATCHMAKING_ALPHA: float = 0.65
+    HYBRID_EXACT_THRESHOLD: float = 0.78
+    SENTENCE_ENCODER_MODEL: str = "all-MiniLM-L6-v2"
+    EMBEDDING_DIM: int = 384
 
     # --- Supervisor Agent Configuration ---
     SUPERVISOR_POLL_INTERVAL_SECONDS: int = 30
