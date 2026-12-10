@@ -267,10 +267,13 @@ export const IncidentDetail: React.FC<IncidentDetailProps> = ({ incidentId, onBa
         {activeSubTab === 'matchmaker' && (
           <div className="space-y-4">
             {matches && (
-              <div className="flex items-center justify-between p-3 rounded-xl bg-slate-900/60 border border-slate-800 text-xs font-mono">
-                <span className="text-slate-400">Matchmaker Threshold: {matches.threshold.toFixed(1)}</span>
+              <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-900/60 border border-slate-800 text-xs font-mono">
                 <span className="text-slate-400">
-                  Factors: S={matches.factors.S} O={matches.factors.O} P={matches.factors.P} T={matches.factors.T}
+                  Threshold τ: {matches.threshold.toFixed(1)} | α: {(matches.alpha ?? 0.65).toFixed(2)}
+                </span>
+                <span className="text-slate-400">
+                  Weights: S={matches.factors.S} O={matches.factors.O} P={matches.factors.P} T={matches.factors.T}
+                  {matches.cost_metrics ? ` | Query: ${matches.cost_metrics.last_query_latency_ms}ms` : ''}
                 </span>
               </div>
             )}
@@ -288,11 +291,18 @@ export const IncidentDetail: React.FC<IncidentDetailProps> = ({ incidentId, onBa
                       key={m.id}
                       className="p-3 rounded-xl bg-slate-950 border border-emerald-500/30 space-y-2"
                     >
-                      <div className="flex justify-between items-center text-xs">
+                      <div className="flex flex-wrap justify-between items-center gap-2 text-xs">
                         <span className="font-mono font-bold text-emerald-400">{m.id}: {m.title}</span>
-                        <span className="font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded">
-                          Score: {m.score.toFixed(1)}
-                        </span>
+                        <div className="flex items-center space-x-2 font-mono">
+                          {m.hybrid_score !== undefined && (
+                            <span className="text-[#D4AF37] bg-[#2B241D] border border-[#4A3D31] px-2 py-0.5 rounded">
+                              S_hyb: {m.hybrid_score.toFixed(3)} (cos⁺ {(m.text_similarity ?? 0).toFixed(2)})
+                            </span>
+                          )}
+                          <span className="font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded">
+                            Sim: {m.score.toFixed(1)}
+                          </span>
+                        </div>
                       </div>
                       <p className="text-[11px] text-slate-300 font-mono bg-slate-900 p-2 rounded">
                         Solution: {m.solution}
@@ -318,11 +328,23 @@ export const IncidentDetail: React.FC<IncidentDetailProps> = ({ incidentId, onBa
                       key={m.id}
                       className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2"
                     >
-                      <div className="flex justify-between items-center text-xs">
+                      <div className="flex flex-wrap justify-between items-center gap-2 text-xs">
                         <span className="font-mono text-slate-300">{m.id}: {m.title}</span>
-                        <span className="font-mono text-[#D4AF37] bg-[#C5A880]/10 border border-[#C5A880]/20 px-2 py-0.5 rounded">
-                          Score: {m.score.toFixed(1)}
-                        </span>
+                        <div className="flex items-center space-x-2 font-mono">
+                          {m.recovered_by_text && (
+                            <span className="text-[10px] text-[#B5C99A] bg-[#232B24] border border-[#3A4A3C] px-2 py-0.5 rounded">
+                              Recovered via Text (m=0)
+                            </span>
+                          )}
+                          {m.hybrid_score !== undefined && (
+                            <span className="text-[#E0B589] bg-[#2B231D] border border-[#4C3B2E] px-2 py-0.5 rounded">
+                              S_hyb: {m.hybrid_score.toFixed(3)} (cos⁺ {(m.text_similarity ?? 0).toFixed(2)})
+                            </span>
+                          )}
+                          <span className="text-[#D4AF37] bg-[#C5A880]/10 border border-[#C5A880]/20 px-2 py-0.5 rounded">
+                            Sim: {m.score.toFixed(1)}
+                          </span>
+                        </div>
                       </div>
                       <p className="text-[11px] text-slate-400 font-mono bg-slate-900 p-2 rounded">
                         Past Solution: {m.solution}
