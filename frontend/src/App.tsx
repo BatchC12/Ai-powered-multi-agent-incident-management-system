@@ -10,6 +10,7 @@ import { SupervisorMonitor } from './pages/SupervisorMonitor';
 import { AdminPanel } from './pages/AdminPanel';
 import { OntologyViewer } from './pages/OntologyViewer';
 import { SLADashboard } from './pages/SLADashboard';
+import { DatasetsIntelligence } from './pages/DatasetsIntelligence';
 import { PrivacyPolicy } from './pages/PrivacyPolicy';
 import { TermsAndConditions } from './pages/TermsAndConditions';
 import { NotFound } from './pages/NotFound';
@@ -24,6 +25,7 @@ const TAB_TITLES: Record<string, string> = {
   admin: 'Agent Administration & Weights | MA-IMS',
   ontology: 'OWL Incident Ontology Browser | MA-IMS',
   sla: 'SLA Performance & Governance | MA-IMS',
+  datasets: 'Datasets & ML Solvers | MA-IMS',
   privacy: 'Privacy Policy & Compliance | MA-IMS',
   terms: 'Terms and Conditions | MA-IMS',
   '404': 'Page Not Found (404) | MA-IMS',
@@ -69,6 +71,7 @@ export default function App() {
     'admin',
     'ontology',
     'sla',
+    'datasets',
     'privacy',
     'terms',
   ].includes(activeTab);
@@ -118,6 +121,10 @@ export default function App() {
               {activeTab === 'ontology' && <OntologyViewer />}
 
               {activeTab === 'sla' && <SLADashboard />}
+
+              {activeTab === 'datasets' && (
+                <DatasetsIntelligence onSelectIncident={handleSelectIncident} />
+              )}
 
               {activeTab === 'privacy' && (
                 <PrivacyPolicy onBack={() => handleNavigateTab('dashboard')} />
