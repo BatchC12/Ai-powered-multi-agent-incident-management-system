@@ -48,12 +48,13 @@ def get_matchmaking_configuration():
 
 @router.put("/config")
 def update_matchmaking_configuration(payload: MatchmakingConfigPayload):
-    """Update semantic matchmaking weights and recalculate threshold (FR-22)."""
+    """Update semantic matchmaking weights, hybrid mix α, and recalculate threshold (FR-22)."""
     return admin_agent.update_matchmaking_config(
         sfactor=payload.sfactor,
         ofactor=payload.ofactor,
         pfactor=payload.pfactor,
         tfactor=payload.tfactor,
+        alpha=payload.alpha,
     )
 
 
