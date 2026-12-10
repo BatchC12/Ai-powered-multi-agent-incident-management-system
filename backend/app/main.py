@@ -15,13 +15,14 @@ backend_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if backend_dir not in sys.path:
     sys.path.insert(0, backend_dir)
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.core.database import engine, Base, SessionLocal
+from app.core.database import engine, Base, get_db
 import app.models  # Ensure all models are registered with Base.metadata
-from app.api import incidents, knowledge, auth, supervisor, admin, dashboard
+from app.api import incidents, knowledge, auth, supervisor, admin, dashboard, datasets
 from app.agents.agent_orchestrator import orchestrator
 
 
@@ -43,7 +44,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.VERSION,
-    openapi_url=f"{settings.API_V1_STR}/openapi.json",
+    openapi_url="/openapi.json",
     lifespan=lifespan,
 )
 
@@ -56,13 +57,15 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Mount Routers
-app.include_router(auth.router, prefix=settings.API_V1_STR)
-app.include_router(incidents.router, prefix=settings.API_V1_STR)
-app.include_router(supervisor.router, prefix=settings.API_V1_STR)
-app.include_router(admin.router, prefix=settings.API_V1_STR)
-app.include_router(knowledge.router, prefix=settings.API_V1_STR)
-app.include_router(dashboard.router, prefix=settings.API_V1_STR)
+# Mount Routers under both /api and /api/v1 for full backward & forward compatibility
+for prefix in ["/api", "/api/v1"]:
+    app.include_router(auth.router, prefix=prefix)
+    app.include_router(incidents.router, prefix=prefix)
+    app.include_router(supervisor.router, prefix=prefix)
+    app.include_router(admin.router, prefix=prefix)
+    app.include_router(knowledge.router, prefix=prefix)
+    app.include_router(dashboard.router, prefix=prefix)
+    app.include_router(datasets.router, prefix=prefix)
 
 
 @app.get("/")
@@ -74,6 +77,23 @@ def root():
         "docs_url": "/docs",
         "architecture": "ITIL-Compliant Multi-Agent System (Latrache et al. 2015)",
     }
+
+
+@app.get("/health")
+@app.get("/api/health")
+@app.get("/api/v1/health")
+def health_check():
+    return {
+        "status": "healthy",
+        "agents": {
+            "orchestrator": orchestrator.is_running,
+        },
+    }
+
+
+@app.get("/api/v1/dashboard/stats")
+def dashboard_stats_alias(db: Session = Depends(get_db)):
+    return dashboard.get_dashboard_metrics(db)
 
 
 if __name__ == "__main__":
