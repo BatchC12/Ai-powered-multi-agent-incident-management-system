@@ -13,6 +13,7 @@ import {
   Search,
   RefreshCw,
   ExternalLink,
+  Layers,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -38,7 +39,7 @@ interface DatasetsIntelligenceProps {
   onSelectIncident: (id: string) => void;
 }
 
-type DatasetTab = 'workflow' | 'imsr' | 'guide';
+type DatasetTab = 'workflow' | 'imsr' | 'guide' | 'uci_hybrid';
 
 export const DatasetsIntelligence: React.FC<DatasetsIntelligenceProps> = ({
   onSelectIncident,
@@ -102,6 +103,10 @@ export const DatasetsIntelligence: React.FC<DatasetsIntelligenceProps> = ({
   });
   const [triageResult, setTriageResult] = useState<any>(null);
 
+  // --- UCI ServiceNow & Hybrid S_hyb Benchmark state ---
+  const [hybridBenchmark, setHybridBenchmark] = useState<any>(null);
+  const [runningBenchmark, setRunningBenchmark] = useState(false);
+
   const loadOverviewAndIncidents = async () => {
     setLoading(true);
     try {
@@ -157,11 +162,24 @@ export const DatasetsIntelligence: React.FC<DatasetsIntelligenceProps> = ({
     }
   };
 
+  const loadHybridBenchmark = async (force = false) => {
+    setRunningBenchmark(true);
+    try {
+      const data = await api.getHybridBenchmark(force);
+      setHybridBenchmark(data);
+    } catch (err) {
+      console.error('Failed to load Hybrid S_hyb benchmark', err);
+    } finally {
+      setRunningBenchmark(false);
+    }
+  };
+
   useEffect(() => {
     loadOverviewAndIncidents();
     loadWorkflowReport();
     loadIMSRReport();
     loadGUIDEReport();
+    loadHybridBenchmark(false);
   }, []);
 
   useEffect(() => {
@@ -312,8 +330,8 @@ export const DatasetsIntelligence: React.FC<DatasetsIntelligenceProps> = ({
         </button>
       </div>
 
-      {/* 3 Dataset Status Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {/* 4 Dataset Status Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <button
           type="button"
           onClick={() => setActiveDatasetTab('workflow')}
@@ -409,6 +427,34 @@ export const DatasetsIntelligence: React.FC<DatasetsIntelligenceProps> = ({
           </div>
           <p className="mt-1 text-[11px] text-[#8C8479]">
             SOC IncidentGrade (TP/BP/FP), MITRE ATT&CK & guided remediation
+          </p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveDatasetTab('uci_hybrid')}
+          className={`text-left p-5 rounded-2xl border transition-all cursor-pointer ${
+            activeDatasetTab === 'uci_hybrid'
+              ? 'bg-[#211D18] border-[#C5A880] shadow-lg shadow-black/50'
+              : 'bg-[#1A1714] border-[#362F28] hover:border-[#52463B]'
+          }`}
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-2 text-[#B5C99A]">
+              <Layers className="w-4 h-4" />
+              <span className="text-xs font-mono uppercase tracking-wider font-bold">
+                UCI &amp; Hybrid S_hyb
+              </span>
+            </div>
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-[#232B24] text-[#B5C99A] border border-[#3A4A3C]">
+              {overview?.uci_servicenow?.status === 'loaded' ? 'LOADED' : 'CHECK'}
+            </span>
+          </div>
+          <div className="mt-3 text-2xl font-serif text-[#F7F3EE]">
+            {(overview?.uci_servicenow?.unique_incidents || 24918).toLocaleString()} incidents
+          </div>
+          <p className="mt-1 text-[11px] text-[#8C8479]">
+            141,712 events • 5-split MRR@5 ablation, S_hyb &amp; cost analysis
           </p>
         </button>
       </div>
@@ -1226,6 +1272,223 @@ export const DatasetsIntelligence: React.FC<DatasetsIntelligenceProps> = ({
               </div>
             </div>
           )}
+        </div>
+      )}
+
+      {/* ================================================================= */}
+      {/* TAB 4: UCI SERVICENOW & HYBRID S_hyb ABLATION (REVIEW 2)          */}
+      {/* ================================================================= */}
+      {activeDatasetTab === 'uci_hybrid' && (
+        <div className="space-y-6">
+          <div className="rounded-2xl p-6 bg-[#1A1714] border border-[#362F28] space-y-4 shadow-xl">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#2C2620] pb-3">
+              <div>
+                <h2 className="text-sm font-serif uppercase tracking-widest text-[#F7F3EE]">
+                  UCI ServiceNow Audit &amp; 5-Split Hybrid Ablation (Review 2 Criterion 3)
+                </h2>
+                <p className="text-[11px] text-[#8C8479]">
+                  {hybridBenchmark?.audit_summary?.citation}
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={runningBenchmark}
+                onClick={() => loadHybridBenchmark(true)}
+                className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#C5A880] to-[#A37B5C] text-[#141210] font-bold text-xs uppercase tracking-wider cursor-pointer shrink-0"
+              >
+                {runningBenchmark ? 'Running 5-Split Grid Search...' : 'Re-Run 5-Split Ablation'}
+              </button>
+            </div>
+
+            {hybridBenchmark?.audit_summary && (
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs font-mono">
+                <div className="p-3 rounded-xl bg-[#12100E] border border-[#2E2721]">
+                  <div className="text-[10px] text-[#8C8479]">Unique Incidents</div>
+                  <div className="text-lg font-bold text-[#F7F3EE]">
+                    {hybridBenchmark.audit_summary.unique_incidents?.toLocaleString()}
+                  </div>
+                </div>
+                <div className="p-3 rounded-xl bg-[#12100E] border border-[#2E2721]">
+                  <div className="text-[10px] text-[#8C8479]">Total Events (36 Attrs)</div>
+                  <div className="text-lg font-bold text-[#D4AF37]">
+                    {hybridBenchmark.audit_summary.total_events?.toLocaleString()}
+                  </div>
+                </div>
+                <div className="p-3 rounded-xl bg-[#12100E] border border-[#2E2721]">
+                  <div className="text-[10px] text-[#8C8479]">2-Level Ontology Tree</div>
+                  <div className="text-lg font-bold text-[#C5A880]">
+                    {hybridBenchmark.audit_summary.ontology_2level_tree?.unique_categories} cats →{' '}
+                    {hybridBenchmark.audit_summary.ontology_2level_tree?.unique_subcategories} subs
+                  </div>
+                </div>
+                <div className="p-3 rounded-xl bg-[#12100E] border border-[#2E2721]">
+                  <div className="text-[10px] text-[#8C8479]">Derived Cache (N=24,918, d=384)</div>
+                  <div className="text-lg font-bold text-[#B5C99A]">
+                    {hybridBenchmark.cost_analysis_N24918?.cache_memory_mb_derived} MB
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {hybridBenchmark?.audit_summary?.anonymised_text_audit && (
+              <div className="p-3.5 rounded-xl bg-[#12100E] border border-[#453A30] text-xs text-[#D8CEBF]">
+                <span className="font-mono font-bold text-[#E0B589]">UCI Text Audit Finding: </span>
+                {hybridBenchmark.audit_summary.anonymised_text_audit.finding}
+              </div>
+            )}
+          </div>
+
+          {/* 4-Row Ablation Tables (UCI + NL Paraphrase m=0) */}
+          {(['uci_servicenow_5split', 'nl_paraphrase_5split'] as const).map((trackKey) => {
+            const track = hybridBenchmark?.[trackKey];
+            if (!track?.ablation_table) return null;
+            return (
+              <div
+                key={trackKey}
+                className="rounded-2xl p-6 bg-[#1A1714] border border-[#362F28] space-y-4 shadow-xl"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2C2620] pb-3">
+                  <div>
+                    <h3 className="text-sm font-serif uppercase tracking-widest text-[#F7F3EE]">
+                      {trackKey === 'uci_servicenow_5split'
+                        ? `Track A: UCI ServiceNow 5-Split Ablation (N=${track.num_incidents})`
+                        : `Track B: Natural-Language Paraphrase m=0 Recovery (N=${track.num_incidents})`}
+                    </h3>
+                    <p className="text-[11px] font-mono text-[#8C8479]">
+                      Grid-Search Optimal α* = {track.best_alpha} | w_k* = [{(track.best_weights || []).join(', ')}] | Δ MRR@5 vs Baseline ={' '}
+                      <span className="text-[#B5C99A] font-bold">
+                        {track.delta_mrr5_vs_baseline >= 0 ? '+' : ''}
+                        {track.delta_mrr5_vs_baseline}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs font-mono">
+                      <thead>
+                        <tr className="border-b border-[#2C2620] text-[#8C8479] text-[10px] uppercase">
+                          <th className="py-2 pr-3">Ablation Row</th>
+                          <th className="py-2 pr-3">MRR@5 (mean ± std)</th>
+                          <th className="py-2 pr-3">Recall@1</th>
+                          <th className="py-2 pr-3">Recall@5</th>
+                          <th className="py-2">m=0 MRR@5</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#26211C]">
+                        {track.ablation_table.map((row: any, idx: number) => (
+                          <tr key={idx} className="hover:bg-[#201C18]">
+                            <td className="py-2.5 pr-3 text-[#EAE2D8] font-sans font-medium">
+                              {row.variant}
+                            </td>
+                            <td className="py-2.5 pr-3 text-[#D4AF37] font-bold">
+                              {row.mrr_at_5_mean.toFixed(4)} ± {row.mrr_at_5_std.toFixed(4)}
+                            </td>
+                            <td className="py-2.5 pr-3">{row.recall_at_1_mean.toFixed(4)}</td>
+                            <td className="py-2.5 pr-3 text-[#B5C99A]">{row.recall_at_5_mean.toFixed(4)}</td>
+                            <td className="py-2.5">{row.mrr5_m0_subset.toFixed(4)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div className="h-56">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart
+                        data={track.ablation_table.map((r: any, i: number) => ({
+                          name: i === 0 ? 'Baseline' : i === 1 ? 'Text Only' : i === 2 ? 'Fitted w_k' : 'Full S_hyb',
+                          MRR5: r.mrr_at_5_mean,
+                          Recall5: r.recall_at_5_mean,
+                        }))}
+                      >
+                        <CartesianGrid strokeDasharray="3 3" stroke="#2E2721" />
+                        <XAxis dataKey="name" tick={{ fill: '#A8A096', fontSize: 11 }} />
+                        <YAxis domain={[0, 1]} tick={{ fill: '#A8A096', fontSize: 10 }} />
+                        <Tooltip
+                          contentStyle={{ backgroundColor: '#141210', borderColor: '#453A30', fontSize: 11 }}
+                        />
+                        <Legend wrapperStyle={{ fontSize: 11 }} />
+                        <Bar dataKey="MRR5" fill="#D4AF37" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="Recall5" fill="#B5C99A" radius={[4, 4, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+
+          {/* Empirical 3x3 Impact x Urgency -> Priority Matrix (Stage 4) + Cost Table */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="rounded-2xl p-6 bg-[#1A1714] border border-[#362F28] space-y-3 shadow-xl">
+              <h3 className="text-sm font-serif uppercase tracking-widest text-[#F7F3EE]">
+                Stage 4 Empirical Matrix g(impact, urgency) from UCI Log
+              </h3>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs font-mono">
+                  <thead>
+                    <tr className="border-b border-[#2C2620] text-[#8C8479] text-[10px] uppercase">
+                      <th className="py-2 pr-3">Impact</th>
+                      <th className="py-2 pr-3">Urgency</th>
+                      <th className="py-2 pr-3">Dominant Priority</th>
+                      <th className="py-2">Incidents</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#26211C]">
+                    {(hybridBenchmark?.audit_summary?.impact_urgency_priority_matrix || []).map(
+                      (cell: any, idx: number) => (
+                        <tr key={idx}>
+                          <td className="py-2 pr-3">{cell.impact}</td>
+                          <td className="py-2 pr-3">{cell.urgency}</td>
+                          <td className="py-2 pr-3 text-[#D4AF37] font-bold">
+                            {cell.dominant_priority}
+                          </td>
+                          <td className="py-2 text-[#A8A096]">{cell.count.toLocaleString()}</td>
+                        </tr>
+                      )
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="rounded-2xl p-6 bg-[#1A1714] border border-[#362F28] space-y-3 shadow-xl">
+              <h3 className="text-sm font-serif uppercase tracking-widest text-[#F7F3EE]">
+                Derived Compute &amp; Memory Cost (Slide 19, N = 24,918)
+              </h3>
+              {hybridBenchmark?.cost_analysis_N24918 && (
+                <div className="space-y-2 text-xs font-mono">
+                  <div className="flex justify-between p-2.5 rounded-xl bg-[#12100E] border border-[#2E2721]">
+                    <span className="text-[#A8A096]">4-Tuple Comparisons (4N)</span>
+                    <span className="text-[#F7F3EE]">
+                      {hybridBenchmark.cost_analysis_N24918.field_comparisons_4N.toLocaleString()}
+                    </span>
+                  </div>
+                  <div className="flex justify-between p-2.5 rounded-xl bg-[#12100E] border border-[#2E2721]">
+                    <span className="text-[#A8A096]">Cosine Multiply-Adds (N·d)</span>
+                    <span className="text-[#F7F3EE]">
+                      {hybridBenchmark.cost_analysis_N24918.cosine_multiply_adds_Nd.toLocaleString()}
+                    </span>
+                  </div>
+                  <div className="flex justify-between p-2.5 rounded-xl bg-[#12100E] border border-[#2E2721]">
+                    <span className="text-[#A8A096]">Encoder Pass (L=64 tokens)</span>
+                    <span className="text-[#D4AF37]">
+                      {hybridBenchmark.cost_analysis_N24918.encoder_gflops_per_query_L64} GFLOPs
+                    </span>
+                  </div>
+                  <div className="flex justify-between p-2.5 rounded-xl bg-[#12100E] border border-[#2E2721]">
+                    <span className="text-[#A8A096]">Cache + Encoder Footprint (fp32)</span>
+                    <span className="text-[#B5C99A]">
+                      {hybridBenchmark.cost_analysis_N24918.cache_memory_mb_derived} MB +{' '}
+                      {hybridBenchmark.cost_analysis_N24918.encoder_memory_mb_fp32} MB
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       )}
     </div>
