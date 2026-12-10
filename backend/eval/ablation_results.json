@@ -1,0 +1,439 @@
+{
+  "uci_servicenow_5split": {
+    "num_incidents": 600,
+    "num_splits": 5,
+    "best_alpha": 0.15,
+    "best_weights": [
+      1.5,
+      1.2,
+      1.0,
+      0.8
+    ],
+    "ablation_table": [
+      {
+        "variant": "Baseline (\u03b1 = 1.0, hand-fixed w_k)",
+        "alpha": 1.0,
+        "weights": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "mrr_at_5_mean": 0.5261,
+        "mrr_at_5_std": 0.0302,
+        "recall_at_1_mean": 0.4067,
+        "recall_at_5_mean": 0.7117,
+        "recall_at_10_mean": 0.7983,
+        "mrr5_m0_subset": 0.5261,
+        "mrr5_all_nonzero_subset": 0.5261
+      },
+      {
+        "variant": "+ Text term only (\u03b1 = 0.0)",
+        "alpha": 0.0,
+        "weights": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "mrr_at_5_mean": 0.5602,
+        "mrr_at_5_std": 0.0393,
+        "recall_at_1_mean": 0.435,
+        "recall_at_5_mean": 0.7533,
+        "recall_at_10_mean": 0.825,
+        "mrr5_m0_subset": 0.5602,
+        "mrr5_all_nonzero_subset": 0.5602
+      },
+      {
+        "variant": "+ Fitted w_k only (\u03b1 = 1.0)",
+        "alpha": 1.0,
+        "weights": [
+          1.0,
+          1.5,
+          1.5,
+          0.8
+        ],
+        "mrr_at_5_mean": 0.5273,
+        "mrr_at_5_std": 0.0312,
+        "recall_at_1_mean": 0.41,
+        "recall_at_5_mean": 0.7083,
+        "recall_at_10_mean": 0.7933,
+        "mrr5_m0_subset": 0.5273,
+        "mrr5_all_nonzero_subset": 0.5273
+      },
+      {
+        "variant": "Full method (fitted \u03b1=0.15, w_k)",
+        "alpha": 0.15,
+        "weights": [
+          1.5,
+          1.2,
+          1.0,
+          0.8
+        ],
+        "mrr_at_5_mean": 0.561,
+        "mrr_at_5_std": 0.0405,
+        "recall_at_1_mean": 0.4367,
+        "recall_at_5_mean": 0.7567,
+        "recall_at_10_mean": 0.8167,
+        "mrr5_m0_subset": 0.561,
+        "mrr5_all_nonzero_subset": 0.561
+      }
+    ],
+    "delta_mrr5_vs_baseline": 0.0349,
+    "beats_split_spread": false,
+    "eval_runtime_ms": 653.93
+  },
+  "nl_paraphrase_5split": {
+    "num_incidents": 100,
+    "num_splits": 5,
+    "best_alpha": 0.15,
+    "best_weights": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "ablation_table": [
+      {
+        "variant": "Baseline (\u03b1 = 1.0, hand-fixed w_k)",
+        "alpha": 1.0,
+        "weights": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "mrr_at_5_mean": 0.8367,
+        "mrr_at_5_std": 0.0504,
+        "recall_at_1_mean": 0.8,
+        "recall_at_5_mean": 0.89,
+        "recall_at_10_mean": 0.95,
+        "mrr5_m0_subset": 0.8367,
+        "mrr5_all_nonzero_subset": 0.8367
+      },
+      {
+        "variant": "+ Text term only (\u03b1 = 0.0)",
+        "alpha": 0.0,
+        "weights": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "mrr_at_5_mean": 1.0,
+        "mrr_at_5_std": 0.0,
+        "recall_at_1_mean": 1.0,
+        "recall_at_5_mean": 1.0,
+        "recall_at_10_mean": 1.0,
+        "mrr5_m0_subset": 1.0,
+        "mrr5_all_nonzero_subset": 1.0
+      },
+      {
+        "variant": "+ Fitted w_k only (\u03b1 = 1.0)",
+        "alpha": 1.0,
+        "weights": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "mrr_at_5_mean": 0.8367,
+        "mrr_at_5_std": 0.0504,
+        "recall_at_1_mean": 0.8,
+        "recall_at_5_mean": 0.89,
+        "recall_at_10_mean": 0.95,
+        "mrr5_m0_subset": 0.8367,
+        "mrr5_all_nonzero_subset": 0.8367
+      },
+      {
+        "variant": "Full method (fitted \u03b1=0.15, w_k)",
+        "alpha": 0.15,
+        "weights": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "mrr_at_5_mean": 1.0,
+        "mrr_at_5_std": 0.0,
+        "recall_at_1_mean": 1.0,
+        "recall_at_5_mean": 1.0,
+        "recall_at_10_mean": 1.0,
+        "mrr5_m0_subset": 1.0,
+        "mrr5_all_nonzero_subset": 1.0
+      }
+    ],
+    "delta_mrr5_vs_baseline": 0.1633,
+    "beats_split_spread": true,
+    "eval_runtime_ms": 30.75
+  },
+  "cost_analysis_N24918": {
+    "alpha": 0.65,
+    "factors": {
+      "S": 1.0,
+      "O": 1.0,
+      "P": 1.0,
+      "T": 1.0
+    },
+    "threshold": 12.0,
+    "hybrid_threshold": 0.78,
+    "n_records": 24918,
+    "field_comparisons_4N": 99672,
+    "cosine_multiply_adds_Nd": 9568512,
+    "encoder_gflops_per_query_L64": 2.907,
+    "cache_memory_mb_derived": 36.501,
+    "encoder_memory_mb_fp32": 86.64,
+    "last_query_latency_ms": 0.0,
+    "encoder": {
+      "model_name": "all-MiniLM-L6-v2",
+      "backend": "dense_384d_projection (MiniLM-compatible)",
+      "embedding_dim": 384,
+      "frozen_parameters": 22713216,
+      "cached_vectors": 587,
+      "cache_memory_mb": 0.8599
+    }
+  },
+  "audit_summary": {
+    "dataset_id": "uci_servicenow_incident_log",
+    "status": "loaded",
+    "citation": "Amaral, C., Fantinato, M., Peres, S. Incident management process enriched event log. UCI Machine Learning Repository, 2018. DOI: 10.24432/C57S4H (CC BY 4.0)",
+    "total_events": 141712,
+    "unique_incidents": 24918,
+    "total_attributes": 36,
+    "events_per_incident_avg": 5.69,
+    "anonymised_text_audit": {
+      "surviving_free_text_columns": 0,
+      "finding": "All 36 attributes are anonymised categorical codes (e.g., 'Category 55', 'Subcategory 170', 'Symptom 72', 'code 5'); raw prose descriptions were stripped.",
+      "sample_values": {
+        "category": [
+          "Category 55",
+          "Category 40",
+          "Category 20",
+          "Category 9"
+        ],
+        "subcategory": [
+          "Subcategory 170",
+          "Subcategory 215",
+          "Subcategory 125",
+          "Subcategory 97"
+        ],
+        "u_symptom": [
+          "Symptom 72",
+          "Symptom 471",
+          "Symptom 471",
+          "Symptom 450"
+        ],
+        "cmdb_ci": [
+          "?",
+          "?",
+          "?",
+          "?"
+        ],
+        "location": [
+          "Location 143",
+          "Location 165",
+          "Location 204",
+          "Location 204"
+        ],
+        "assignment_group": [
+          "Group 56",
+          "Group 24",
+          "Group 70",
+          "Group 25"
+        ],
+        "closed_code": [
+          "code 5",
+          "code 5",
+          "code 10",
+          "code 3"
+        ],
+        "caller_id": [
+          "Caller 2403",
+          "Caller 2403",
+          "Caller 4416",
+          "Caller 4491"
+        ]
+      }
+    },
+    "ontology_2level_tree": {
+      "unique_categories": 52,
+      "unique_subcategories": 336,
+      "top_branches": [
+        {
+          "category": "Category 53",
+          "subcategories_count": 42,
+          "sample_subcategories": [
+            "Subcategory 100",
+            "Subcategory 109",
+            "Subcategory 113",
+            "Subcategory 114",
+            "Subcategory 117"
+          ]
+        },
+        {
+          "category": "Category 46",
+          "subcategories_count": 33,
+          "sample_subcategories": [
+            "Subcategory 115",
+            "Subcategory 150",
+            "Subcategory 174",
+            "Subcategory 191",
+            "Subcategory 208"
+          ]
+        },
+        {
+          "category": "Category 57",
+          "subcategories_count": 32,
+          "sample_subcategories": [
+            "Subcategory 101",
+            "Subcategory 102",
+            "Subcategory 11",
+            "Subcategory 118",
+            "Subcategory 120"
+          ]
+        },
+        {
+          "category": "Category 45",
+          "subcategories_count": 28,
+          "sample_subcategories": [
+            "Subcategory 107",
+            "Subcategory 115",
+            "Subcategory 150",
+            "Subcategory 177",
+            "Subcategory 191"
+          ]
+        },
+        {
+          "category": "Category 55",
+          "subcategories_count": 20,
+          "sample_subcategories": [
+            "Subcategory 101",
+            "Subcategory 102",
+            "Subcategory 118",
+            "Subcategory 120",
+            "Subcategory 124"
+          ]
+        },
+        {
+          "category": "Category 44",
+          "subcategories_count": 12,
+          "sample_subcategories": [
+            "Subcategory 174",
+            "Subcategory 177",
+            "Subcategory 229",
+            "Subcategory 54",
+            "Subcategory 56"
+          ]
+        },
+        {
+          "category": "Category 56",
+          "subcategories_count": 11,
+          "sample_subcategories": [
+            "Subcategory 119",
+            "Subcategory 160",
+            "Subcategory 167",
+            "Subcategory 171",
+            "Subcategory 177"
+          ]
+        },
+        {
+          "category": "Category 9",
+          "subcategories_count": 10,
+          "sample_subcategories": [
+            "Subcategory 110",
+            "Subcategory 145",
+            "Subcategory 164",
+            "Subcategory 174",
+            "Subcategory 198"
+          ]
+        },
+        {
+          "category": "Category 34",
+          "subcategories_count": 10,
+          "sample_subcategories": [
+            "Subcategory 112",
+            "Subcategory 134",
+            "Subcategory 151",
+            "Subcategory 154",
+            "Subcategory 162"
+          ]
+        },
+        {
+          "category": "Category 42",
+          "subcategories_count": 7,
+          "sample_subcategories": [
+            "Subcategory 106",
+            "Subcategory 174",
+            "Subcategory 183",
+            "Subcategory 223",
+            "Subcategory 224"
+          ]
+        }
+      ]
+    },
+    "impact_urgency_priority_matrix": [
+      {
+        "impact": "1 - High",
+        "urgency": "1 - High",
+        "dominant_priority": "1 - Critical",
+        "count": 270
+      },
+      {
+        "impact": "1 - High",
+        "urgency": "2 - Medium",
+        "dominant_priority": "2 - High",
+        "count": 151
+      },
+      {
+        "impact": "2 - Medium",
+        "urgency": "1 - High",
+        "dominant_priority": "2 - High",
+        "count": 257
+      },
+      {
+        "impact": "2 - Medium",
+        "urgency": "2 - Medium",
+        "dominant_priority": "3 - Moderate",
+        "count": 23462
+      },
+      {
+        "impact": "2 - Medium",
+        "urgency": "3 - Low",
+        "dominant_priority": "4 - Low",
+        "count": 27
+      },
+      {
+        "impact": "3 - Low",
+        "urgency": "1 - High",
+        "dominant_priority": "3 - Moderate",
+        "count": 4
+      },
+      {
+        "impact": "3 - Low",
+        "urgency": "2 - Medium",
+        "dominant_priority": "4 - Low",
+        "count": 76
+      },
+      {
+        "impact": "3 - Low",
+        "urgency": "3 - Low",
+        "dominant_priority": "4 - Low",
+        "count": 671
+      }
+    ],
+    "closed_code_distribution": {
+      "code 6": 14882,
+      "code 7": 4412,
+      "code 9": 2489,
+      "code 8": 831,
+      "code 5": 677,
+      "code 1": 449,
+      "code 10": 314,
+      "code 11": 221,
+      "code 16": 171,
+      "code 4": 130,
+      "?": 107,
+      "code 3": 99
+    }
+  }
+}
