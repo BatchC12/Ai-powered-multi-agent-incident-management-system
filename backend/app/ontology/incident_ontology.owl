@@ -124,6 +124,32 @@
     <rdfs:label>VPN</rdfs:label>
   </owl:Class>
 
+  <!-- Security / Emergency / Workflow Objects (Dataset Extensions) -->
+  <owl:Class rdf:about="http://ma-ims.itil/ontology/incident#SecurityAlert">
+    <rdfs:subClassOf rdf:resource="http://ma-ims.itil/ontology/incident#SoftwareObject"/>
+    <rdfs:label>SecurityAlert</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://ma-ims.itil/ontology/incident#Endpoint">
+    <rdfs:subClassOf rdf:resource="http://ma-ims.itil/ontology/incident#HardwareObject"/>
+    <rdfs:label>Endpoint</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://ma-ims.itil/ontology/incident#IdentityAccount">
+    <rdfs:subClassOf rdf:resource="http://ma-ims.itil/ontology/incident#SoftwareObject"/>
+    <rdfs:label>IdentityAccount</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://ma-ims.itil/ontology/incident#FieldResource">
+    <rdfs:subClassOf rdf:resource="http://ma-ims.itil/ontology/incident#HardwareObject"/>
+    <rdfs:label>FieldResource</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://ma-ims.itil/ontology/incident#WildfireResponse">
+    <rdfs:subClassOf rdf:resource="http://ma-ims.itil/ontology/incident#HardwareObject"/>
+    <rdfs:label>WildfireResponse</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://ma-ims.itil/ontology/incident#WorkflowOrchestrator">
+    <rdfs:subClassOf rdf:resource="http://ma-ims.itil/ontology/incident#SoftwareObject"/>
+    <rdfs:label>WorkflowOrchestrator</rdfs:label>
+  </owl:Class>
+
   <!-- ============================================================ -->
   <!-- TYPE HIERARCHY                                                -->
   <!-- ============================================================ -->
@@ -229,6 +255,14 @@
     <rdfs:subClassOf rdf:resource="http://ma-ims.itil/ontology/incident#ComputeService"/>
     <rdfs:label>Processing</rdfs:label>
   </owl:Class>
+  <owl:Class rdf:about="http://ma-ims.itil/ontology/incident#EmergencyCommand">
+    <rdfs:subClassOf rdf:resource="http://ma-ims.itil/ontology/incident#ComputeService"/>
+    <rdfs:label>EmergencyCommand</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://ma-ims.itil/ontology/incident#Playbook">
+    <rdfs:subClassOf rdf:resource="http://ma-ims.itil/ontology/incident#ComputeService"/>
+    <rdfs:label>Playbook</rdfs:label>
+  </owl:Class>
 
   <!-- ============================================================ -->
   <!-- PROBLEM HIERARCHY                                             -->
@@ -308,6 +342,30 @@
   <owl:Class rdf:about="http://ma-ims.itil/ontology/incident#Breach">
     <rdfs:subClassOf rdf:resource="http://ma-ims.itil/ontology/incident#SecurityProblem"/>
     <rdfs:label>Breach</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://ma-ims.itil/ontology/incident#CredentialTheft">
+    <rdfs:subClassOf rdf:resource="http://ma-ims.itil/ontology/incident#SecurityProblem"/>
+    <rdfs:label>CredentialTheft</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://ma-ims.itil/ontology/incident#Malware">
+    <rdfs:subClassOf rdf:resource="http://ma-ims.itil/ontology/incident#SecurityProblem"/>
+    <rdfs:label>Malware</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://ma-ims.itil/ontology/incident#Phishing">
+    <rdfs:subClassOf rdf:resource="http://ma-ims.itil/ontology/incident#SecurityProblem"/>
+    <rdfs:label>Phishing</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://ma-ims.itil/ontology/incident#Containment">
+    <rdfs:subClassOf rdf:resource="http://ma-ims.itil/ontology/incident#AvailabilityProblem"/>
+    <rdfs:label>Containment</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://ma-ims.itil/ontology/incident#MissingStep">
+    <rdfs:subClassOf rdf:resource="http://ma-ims.itil/ontology/incident#ErrorProblem"/>
+    <rdfs:label>MissingStep</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://ma-ims.itil/ontology/incident#CompressedStep">
+    <rdfs:subClassOf rdf:resource="http://ma-ims.itil/ontology/incident#ErrorProblem"/>
+    <rdfs:label>CompressedStep</rdfs:label>
   </owl:Class>
 
 </rdf:RDF>
