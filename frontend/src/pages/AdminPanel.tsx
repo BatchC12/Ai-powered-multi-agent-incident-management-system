@@ -12,8 +12,9 @@ import type { AgentStatus, ConfigurationItem } from '../types';
 
 export const AdminPanel: React.FC = () => {
   const [agents, setAgents] = useState<AgentStatus[]>([]);
-  const [factors, setFactors] = useState({ sfactor: 1.0, ofactor: 1.0, pfactor: 1.0, tfactor: 1.0 });
+  const [factors, setFactors] = useState({ sfactor: 1.0, ofactor: 1.0, pfactor: 1.0, tfactor: 1.0, alpha: 0.65 });
   const [threshold, setThreshold] = useState(12.0);
+  const [encoderStats, setEncoderStats] = useState<any>(null);
   const [cmdbItems, setCmdbItems] = useState<ConfigurationItem[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -39,8 +40,10 @@ export const AdminPanel: React.FC = () => {
           ofactor: cfg.factors.O,
           pfactor: cfg.factors.P,
           tfactor: cfg.factors.T,
+          alpha: cfg.alpha ?? 0.65,
         });
         setThreshold(cfg.threshold);
+        setEncoderStats(cfg.encoder || null);
       }
       setCmdbItems(cmdb || []);
     } catch (err) {
@@ -71,7 +74,8 @@ export const AdminPanel: React.FC = () => {
     try {
       const res = await api.updateMatchmakingConfig(factors);
       setThreshold(res.threshold);
-      setNotice(`Semantic matchmaking weights updated. New threshold: ${res.threshold.toFixed(1)}`);
+      setEncoderStats(res.encoder || encoderStats);
+      setNotice(`Hybrid matchmaking weights & α=${factors.alpha.toFixed(2)} updated. Threshold: ${res.threshold.toFixed(1)}`);
     } catch (err) {
       console.error('Failed to update weights', err);
     }
@@ -255,6 +259,26 @@ export const AdminPanel: React.FC = () => {
                   onChange={(e) => setFactors({ ...factors, tfactor: parseFloat(e.target.value) })}
                   className="w-full accent-[#C5A880]"
                 />
+              </div>
+
+              <div className="pt-2 border-t border-slate-800">
+                <div className="flex justify-between text-xs text-slate-300 mb-1">
+                  <span>Hybrid Mix α (1.0 = 2015 Ontology Only, 0.0 = Text Embedding Only)</span>
+                  <span className="font-mono font-bold text-[#D4AF37]">{factors.alpha.toFixed(2)}</span>
+                </div>
+                <input
+                  type="range"
+                  min="0.0"
+                  max="1.0"
+                  step="0.05"
+                  value={factors.alpha}
+                  onChange={(e) => setFactors({ ...factors, alpha: parseFloat(e.target.value) })}
+                  className="w-full accent-[#D4AF37]"
+                />
+                <div className="text-[10px] font-mono text-slate-400 mt-1">
+                  S_hyb = {factors.alpha.toFixed(2)}·(Sim / 3Σw_k) + {(1 - factors.alpha).toFixed(2)}·cos⁺(e(IQ_d), e(SI_d))
+                  {encoderStats ? ` • Encoder: ${encoderStats.embedding_dim}d (${encoderStats.cached_vectors} cached)` : ''}
+                </div>
               </div>
             </div>
 
