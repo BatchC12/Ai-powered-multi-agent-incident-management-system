@@ -221,6 +221,7 @@ def get_incident_matches(incident_id: str, db: Session = Depends(get_db)):
             stored_pool.append({
                 "id": r.id,
                 "title": r.title,
+                "description": r.description,
                 "object": r.object_tag,
                 "type": r.type_tag,
                 "service": r.service_tag,
@@ -234,13 +235,17 @@ def get_incident_matches(incident_id: str, db: Session = Depends(get_db)):
         "type": inc.type_tag,
         "service": inc.service_tag,
         "problem": inc.problem_tag,
+        "description": inc.description,
     }
     exact, possible = matchmaker.find_matches(query_tags, stored_pool)
 
     return {
         "incident_id": inc.id,
         "threshold": matchmaker.threshold,
+        "hybrid_threshold": matchmaker.hybrid_threshold,
+        "alpha": matchmaker.alpha,
         "factors": matchmaker.factors,
+        "cost_metrics": matchmaker.get_cost_metrics(len(stored_pool)),
         "exact_matches": exact,
         "possible_matches": possible,
     }
