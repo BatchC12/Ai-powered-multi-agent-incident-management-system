@@ -115,16 +115,19 @@ class DiagnosticAgent(BaseAgent):
         type_lower = (incident.type_tag or "").lower()
         obj_lower = (incident.object_tag or "").lower()
         svc_lower = (incident.service_tag or "").lower()
+        prob_lower = (incident.problem_tag or "").lower()
 
         if "network" in type_lower or "router" in obj_lower or "connection" in svc_lower:
             return "network"
-        elif "hardware" in type_lower or "printer" in obj_lower or "server" in obj_lower and "hardware" in type_lower:
-            return "hardware"
-        elif "security" in type_lower or "auth" in svc_lower:
+        elif "security" in type_lower or "auth" in svc_lower or any(
+            k in f"{obj_lower} {prob_lower}" for k in ["security", "credential", "malware", "phishing", "breach"]
+        ):
             return "security"
+        elif "hardware" in type_lower or "printer" in obj_lower or ("server" in obj_lower and "hardware" in type_lower):
+            return "hardware"
         elif "database" in obj_lower or "sql" in svc_lower:
             return "database"
-        elif "cloud" in svc_lower:
+        elif "cloud" in svc_lower or "emergency" in svc_lower or "wildfire" in obj_lower or "fieldresource" in obj_lower:
             return "cloud"
         else:
             return "software"
