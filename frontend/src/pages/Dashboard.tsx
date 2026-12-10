@@ -213,6 +213,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <Layers className="w-3.5 h-3.5 text-[#C5A880]" />
             <span>Explore OWL Ontology</span>
           </button>
+          <button
+            type="button"
+            onClick={() => onNavigateTab('datasets')}
+            className="flex items-center space-x-2 px-5 py-3 rounded-xl bg-[#28221D] hover:bg-[#322B24] text-[#D8CEBF] hover:text-white font-medium text-xs tracking-wider uppercase border border-[#4A3D31] transition-colors cursor-pointer"
+          >
+            <Cpu className="w-3.5 h-3.5 text-[#D4AF37]" />
+            <span>Datasets &amp; ML Solvers</span>
+          </button>
         </div>
       </div>
 
