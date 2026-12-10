@@ -43,6 +43,40 @@ def test_matchmaker_concept_matching():
     print("[PASS] Concept matching tests passed.")
 
 
+def test_hybrid_shyb_text_recovery():
+    """Verify S_hyb recovers an m=0 differently worded incident via description embeddings."""
+    mm = get_matchmaker()
+    mm.update_factors(1.0, 1.0, 1.0, 1.0, alpha=0.65)
+    stored_pool = [
+        {
+            "id": "INC-HIST-1",
+            "title": "Floor 2 Printer Roller Fault",
+            "object": "printer",
+            "type": "hardware",
+            "service": "printing",
+            "problem": "fault",
+            "description": "Floor 2 laser printer dropping pages with paper roller jam",
+            "solution": "Clear paper path and replace roller assembly.",
+        }
+    ]
+    # Differently worded query whose ontology tags all score m=0
+    query_m0 = {
+        "object": "UnknownPeripheral",
+        "type": "UnknownCategory",
+        "service": "UnknownService",
+        "problem": "UnknownSymptom",
+        "description": "Office laser printer paper roller jammed and dropping print jobs",
+    }
+    exact, possible = mm.find_matches(query_m0, stored_pool)
+    combined = exact + possible
+    assert len(combined) == 1, f"Expected S_hyb recovery when m=0, got {combined}"
+    assert combined[0]["score"] == 0.0
+    assert combined[0]["text_similarity"] > 0.25
+    assert combined[0]["hybrid_score"] > 0.1
+    assert combined[0]["recovered_by_text"] is True
+    print("[PASS] Hybrid S_hyb m=0 recovery test passed.")
+
+
 def test_incident_query_flow():
     db = SessionLocal()
     try:
