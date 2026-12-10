@@ -214,6 +214,7 @@ class IncidentAgent(BaseAgent):
                 stored_pool.append({
                     "id": r.id,
                     "title": r.title,
+                    "description": r.description,
                     "object": r.object_tag,
                     "type": r.type_tag,
                     "service": r.service_tag,
@@ -221,13 +222,14 @@ class IncidentAgent(BaseAgent):
                     "solution": sol,
                 })
 
-        # 2. Run Semantic Matchmaking (Section 6)
+        # 2. Run Semantic Matchmaking (Section 6 + Hybrid S_hyb)
         matchmaker = get_matchmaker()
         incident_query_tags = {
             "object": object_tag,
             "type": type_tag,
             "service": service_tag,
             "problem": problem_tag,
+            "description": description,
         }
         exact_matches, possible_matches = matchmaker.find_matches(incident_query_tags, stored_pool)
 
