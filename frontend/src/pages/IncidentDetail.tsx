@@ -23,6 +23,7 @@ export const IncidentDetail: React.FC<IncidentDetailProps> = ({ incidentId, onBa
   const [solutionText, setSolutionText] = useState('');
   const [isResolving, setIsResolving] = useState(false);
   const [activeSubTab, setActiveSubTab] = useState<'matchmaker' | 'xml' | 'audit'>('matchmaker');
+  const [stressScore, setStressScore] = useState<{ graph_f1: number; grade: string } | null>(null);
 
   const loadIncidentData = async () => {
     try {
@@ -65,6 +66,20 @@ export const IncidentDetail: React.FC<IncidentDetailProps> = ({ incidentId, onBa
       await loadIncidentData();
     } catch (err) {
       console.error('Failed to close incident', err);
+    }
+  };
+
+  const handleRunStressTest = async () => {
+    try {
+      const res = await api.solveWorkflowStressTest({
+        incident_id: incidentId,
+        perturbation_type: 'missing_step',
+        perturbation_percent: 30,
+      });
+      setStressScore({ graph_f1: res.metrics.graph_f1, grade: res.resilience_grade });
+      await loadIncidentData();
+    } catch (err) {
+      console.error('Failed to run workflow stress test', err);
     }
   };
 
@@ -116,6 +131,15 @@ export const IncidentDetail: React.FC<IncidentDetailProps> = ({ incidentId, onBa
           </div>
 
           <div className="flex items-center space-x-3">
+            <button
+              type="button"
+              onClick={handleRunStressTest}
+              className="px-3.5 py-2 rounded-xl bg-[#2B241D] hover:bg-[#3A3026] border border-[#524436] text-[#D4AF37] text-xs font-semibold cursor-pointer"
+            >
+              {stressScore
+                ? `Playbook F1: ${stressScore.graph_f1} (${stressScore.grade})`
+                : 'Stress-Test Playbook'}
+            </button>
             {incident.status !== 'closed' && (
               <button
                 onClick={handleClose}
