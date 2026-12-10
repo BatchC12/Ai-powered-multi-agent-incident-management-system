@@ -95,6 +95,7 @@ class IncidentSubmissionResult(BaseModel):
     score: Optional[float] = None
     exact_matches: List[Dict[str, Any]] = []
     possible_matches: List[Dict[str, Any]] = []
+    dataset_advisory: Optional[Dict[str, Any]] = None
 
 
 class EventLogCreate(BaseModel):
