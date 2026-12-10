@@ -33,6 +33,10 @@ export interface StoredMatch {
   problem: string;
   solution: string;
   score: number;
+  hybrid_score?: number;
+  ontology_norm?: number;
+  text_similarity?: number;
+  recovered_by_text?: boolean;
   match_details: MatchDetails;
 }
 
@@ -67,7 +71,14 @@ export interface Incident {
 export interface MatchResults {
   incident_id: string;
   threshold: number;
+  hybrid_threshold?: number;
+  alpha?: number;
   factors: { S: number; O: number; P: number; T: number };
+  cost_metrics?: {
+    last_query_latency_ms: number;
+    cache_memory_mb_derived: number;
+    encoder?: { backend: string; embedding_dim: number; cached_vectors: number };
+  };
   exact_matches: StoredMatch[];
   possible_matches: StoredMatch[];
 }
