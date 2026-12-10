@@ -152,11 +152,23 @@ export const api = {
   },
 
   getMatchmakingConfig: async () => {
-    const res = await client.get<{ factors: { S: number; O: number; P: number; T: number }; threshold: number }>('/admin/config');
+    const res = await client.get<{
+      factors: { S: number; O: number; P: number; T: number };
+      threshold: number;
+      alpha?: number;
+      hybrid_threshold?: number;
+      encoder?: any;
+    }>('/admin/config');
     return res.data;
   },
 
-  updateMatchmakingConfig: async (factors: { sfactor: number; ofactor: number; pfactor: number; tfactor: number }) => {
+  updateMatchmakingConfig: async (factors: {
+    sfactor: number;
+    ofactor: number;
+    pfactor: number;
+    tfactor: number;
+    alpha?: number;
+  }) => {
     const res = await client.put<any>('/admin/config', factors);
     return res.data;
   },
@@ -305,6 +317,18 @@ export const api = {
     last_verdict?: string;
   }) => {
     const res = await client.post<any>('/datasets/guide/solve', payload);
+    return res.data;
+  },
+
+  getUCIAudit: async () => {
+    const res = await client.get<any>('/datasets/uci-servicenow/audit');
+    return res.data;
+  },
+
+  getHybridBenchmark: async (forceRecompute = false) => {
+    const res = await client.get<any>('/datasets/hybrid-eval/benchmark', {
+      params: { force_recompute: forceRecompute },
+    });
     return res.data;
   },
 };
