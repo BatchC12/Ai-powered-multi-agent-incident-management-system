@@ -124,6 +124,7 @@ class MatchmakingConfigPayload(BaseModel):
     ofactor: float = Field(..., ge=0.1, le=5.0)
     pfactor: float = Field(..., ge=0.1, le=5.0)
     tfactor: float = Field(..., ge=0.1, le=5.0)
+    alpha: Optional[float] = Field(None, ge=0.0, le=1.0)
 
 
 class ConfigurationItemCreate(BaseModel):
