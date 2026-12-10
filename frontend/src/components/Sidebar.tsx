@@ -6,6 +6,7 @@ import {
   Sliders,
   Network,
   Clock,
+  Database,
   FileText,
   Scale,
 } from 'lucide-react';
@@ -24,6 +25,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab, incid
     { id: 'admin', label: 'Agent Administration', icon: Sliders },
     { id: 'ontology', label: 'OWL Incident Ontology', icon: Network },
     { id: 'sla', label: 'SLA Governance', icon: Clock },
+    { id: 'datasets', label: 'Datasets & ML Solvers', icon: Database },
   ];
 
   const agentList = [
