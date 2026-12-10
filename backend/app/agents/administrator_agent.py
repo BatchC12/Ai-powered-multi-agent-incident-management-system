@@ -47,16 +47,20 @@ class AdministratorAgent(BaseAgent):
         ofactor: float,
         pfactor: float,
         tfactor: float,
+        alpha: float = None,
     ) -> Dict[str, Any]:
         """
-        Update semantic matchmaking weight factors (FR-22).
+        Update semantic matchmaking weight factors and hybrid mix α (FR-22).
         Threshold is recalculated automatically.
         """
         matchmaker = get_matchmaker()
-        matchmaker.update_factors(sfactor, ofactor, pfactor, tfactor)
+        matchmaker.update_factors(sfactor, ofactor, pfactor, tfactor, alpha=alpha)
         return {
             "factors": matchmaker.factors,
             "threshold": matchmaker.threshold,
+            "alpha": matchmaker.alpha,
+            "hybrid_threshold": matchmaker.hybrid_threshold,
+            "encoder": matchmaker.encoder.get_stats(),
         }
 
     def get_matchmaking_config(self) -> Dict[str, Any]:
@@ -65,6 +69,9 @@ class AdministratorAgent(BaseAgent):
         return {
             "factors": matchmaker.factors,
             "threshold": matchmaker.threshold,
+            "alpha": matchmaker.alpha,
+            "hybrid_threshold": matchmaker.hybrid_threshold,
+            "encoder": matchmaker.encoder.get_stats(),
         }
 
 
