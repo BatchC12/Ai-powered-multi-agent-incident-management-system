@@ -59,7 +59,7 @@ export const api = {
   },
 
   // --- Incidents (User Agent & Support Agent) ---
-  getIncidents: async (params?: { status?: string; priority?: string; category?: string; search?: string }) => {
+  getIncidents: async (params?: { status?: string; priority?: string; category?: string; search?: string; limit?: number }) => {
     const res = await client.get<Incident[]>('/incidents', { params });
     return res.data;
   },
@@ -205,6 +205,106 @@ export const api = {
 
   getSLACompliance: async () => {
     const res = await client.get<SLACompliance>('/dashboard/sla-compliance');
+    return res.data;
+  },
+
+  // --- Datasets & ML Problem Solving ---
+  getDatasetsOverview: async () => {
+    const res = await client.get<any>('/datasets/overview');
+    return res.data;
+  },
+
+  getWorkflowPerturbReport: async (params?: {
+    perturbation_type?: string;
+    perturbation_percent?: number;
+    source?: string;
+    search?: string;
+    limit?: number;
+  }) => {
+    const res = await client.get<any>('/datasets/workflow-perturb/report', { params });
+    return res.data;
+  },
+
+  solveWorkflowStressTest: async (payload: {
+    workflow_name?: string;
+    steps?: string[];
+    incident_id?: string;
+    perturbation_type: string;
+    perturbation_percent: number;
+  }) => {
+    const res = await client.post<any>('/datasets/workflow-perturb/solve', payload);
+    return res.data;
+  },
+
+  getUSIMSRReport: async (params?: {
+    gacc?: string;
+    year?: string;
+    uncontained_only?: boolean;
+    search?: string;
+    limit?: number;
+  }) => {
+    const res = await client.get<any>('/datasets/us-imsr/report', { params });
+    return res.data;
+  },
+
+  solveUSIMSRForecast: async (payload: {
+    new_fires: number;
+    new_large_fires: number;
+    contained_large_fires: number;
+    uncontained_large_fires: number;
+    active_imts: number;
+    gacc: string;
+    cumulative_size_acres: number;
+    dispatch_to_imdb?: boolean;
+  }) => {
+    const res = await client.post<any>('/datasets/us-imsr/solve', payload);
+    return res.data;
+  },
+
+  dispatchIMSRIncident: async (payload: {
+    fire_name: string;
+    gacc: string;
+    unit?: string;
+    imsr_date?: string;
+    fire_size: number;
+    percent_containment: number;
+    personnel: number;
+  }) => {
+    const res = await client.post<any>('/datasets/us-imsr/dispatch-incident', payload);
+    return res.data;
+  },
+
+  getGUIDEReport: async () => {
+    const res = await client.get<any>('/datasets/guide/report');
+    return res.data;
+  },
+
+  syncGUIDEFromKaggle: async (payload: { username?: string; key?: string }) => {
+    const res = await client.post<any>('/datasets/guide/kaggle-sync', payload);
+    return res.data;
+  },
+
+  uploadGUIDECSV: async (file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const res = await client.post<any>('/datasets/guide/upload', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return res.data;
+  },
+
+  solveGUIDETriage: async (payload: {
+    incident_id?: string;
+    alert_title: string;
+    category: string;
+    mitre_techniques: string;
+    detector_id?: string;
+    entity_type?: string;
+    evidence_role?: string;
+    suspicion_level?: string;
+    last_verdict?: string;
+  }) => {
+    const res = await client.post<any>('/datasets/guide/solve', payload);
     return res.data;
   },
 };
