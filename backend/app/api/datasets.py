@@ -26,6 +26,7 @@ from app.services.dataset_engine import (
     us_imsr_service,
     workflow_perturb_service,
 )
+from app.services.hybrid_evaluator import uci_servicenow_service
 
 router = APIRouter(prefix="/datasets", tags=["Datasets & ML Problem Solving"])
 
@@ -78,15 +79,17 @@ class GUIDETriageRequest(BaseModel):
 
 @router.get("/overview")
 def get_datasets_overview():
-    """Return unified status, record counts, and citations for all 3 datasets."""
+    """Return unified status, record counts, and citations for all datasets."""
     wp = workflow_perturb_service.get_summary()
     imsr = us_imsr_service.get_summary()
     guide = microsoft_guide_service.get_summary()
+    uci = uci_servicenow_service.get_audit()
     return {
         "datasets": {
             "workflow_perturb": wp,
             "us_imsr": imsr,
             "microsoft_guide": guide,
+            "uci_servicenow": uci,
         }
     }
 
@@ -355,3 +358,18 @@ def solve_guide_triage(
         db.commit()
 
     return res
+
+
+# ---------------------------------------------------------------------------
+# 4. UCI ServiceNow Audit & 5-Split Hybrid Ablation (Review 2 Criterion 3)
+# ---------------------------------------------------------------------------
+@router.get("/uci-servicenow/audit")
+def get_uci_servicenow_audit():
+    """Return UCI ServiceNow 24,918-incident audit, 2-level tree, and 3x3 matrix."""
+    return uci_servicenow_service.get_audit()
+
+
+@router.get("/hybrid-eval/benchmark")
+def get_hybrid_ablation_benchmark(force_recompute: bool = Query(False)):
+    """Run or fetch cached 5-split grid search, 4-row ablation, and cost metrics."""
+    return uci_servicenow_service.run_benchmark(force_recompute=force_recompute)
