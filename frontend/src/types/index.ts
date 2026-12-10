@@ -171,3 +171,74 @@ export interface User {
   department?: string;
   support_category?: string;
 }
+
+export interface WorkflowAggregateMetric {
+  perturbation_type: string;
+  perturbation_percent: number;
+  num_samples: number;
+  graph_f1_mean: number;
+  chain_f1_mean: number;
+  node_cosine_similarity_mean: number;
+  bleu_score_mean: number;
+  gleu_score_mean: number;
+  bertscore_mean: number;
+  kendall_tau_mean: number;
+  llm_judge_score_mean: number;
+  llm_judge_score_normalized_mean: number;
+}
+
+export interface WorkflowStressTestResult {
+  workflow_name: string;
+  perturbation_type: string;
+  perturbation_percent: number;
+  golden_steps: string[];
+  perturbed_steps: string[];
+  golden_topology: string;
+  perturbed_topology: string;
+  metrics: {
+    graph_f1: number;
+    chain_f1: number;
+    node_cosine_similarity: number;
+    kendall_tau: number;
+  };
+  benchmark_baseline: {
+    graph_f1_mean: number;
+    chain_f1_mean: number;
+    node_cosine_similarity_mean: number;
+    kendall_tau_mean: number;
+    llm_judge_score_normalized_mean: number;
+  };
+  resilience_delta_vs_benchmark: number;
+  resilience_grade: string;
+  recommendation: string;
+}
+
+export interface IMSRPredictionResult {
+  predicted_preparedness_level: number;
+  preparedness_probabilities: Record<string, number>;
+  recommended_resources: {
+    gacc: string;
+    personnel: number;
+    crews: number;
+    engines: number;
+    helicopters: number;
+    imt_recommendation: string;
+  };
+  itil_mapping: {
+    priority: string;
+    severity: string;
+    sla_allowed_minutes: number;
+    suggested_4tuple: {
+      object: string;
+      type: string;
+      service: string;
+      problem: string;
+    };
+  };
+  model_metrics: {
+    preparedness_accuracy: number;
+    preparedness_f1_weighted: number;
+    national_training_rows: number;
+    resource_training_rows: number;
+  };
+}
