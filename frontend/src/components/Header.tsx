@@ -12,6 +12,7 @@ import {
   AlertCircle,
   Clock,
   Layers,
+  Database,
   Settings,
   FileText,
   Scale,
@@ -44,6 +45,7 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, setActiveTab, onOpenC
     { id: 'supervisor', label: 'Supervisor', icon: Activity },
     { id: 'sla', label: 'SLA Dashboard', icon: Clock },
     { id: 'ontology', label: 'OWL Ontology', icon: Layers },
+    { id: 'datasets', label: 'Datasets & ML', icon: Database },
     { id: 'admin', label: 'Admin Panel', icon: Settings },
   ];
 
