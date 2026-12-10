@@ -15,6 +15,11 @@ from app.models.imdb import IncidentRecord, IncidentSolution
 from app.models.audit import AuditLog
 from app.models.xml_serializer import incident_to_xml
 from app.ontology.matchmaker import get_matchmaker
+from app.services.dataset_engine import (
+    microsoft_guide_service,
+    us_imsr_service,
+    workflow_perturb_service,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -37,9 +42,89 @@ class IncidentAgent(BaseAgent):
         )
 
     def _generate_incident_id(self, db: Session) -> str:
-        """Generate a sequential incident ID like INC-1001."""
-        count = db.query(IncidentRecord).count()
-        return f"INC-{1001 + count}"
+        """Generate a unique sequential incident ID like INC-1001."""
+        num = 1001 + db.query(IncidentRecord).count()
+        while db.query(IncidentRecord).filter(IncidentRecord.id == f"INC-{num}").first():
+            num += 1
+        return f"INC-{num}"
+
+    def _run_dataset_advisory(
+        self,
+        inc_id: str,
+        object_tag: str,
+        type_tag: str,
+        service_tag: str,
+        problem_tag: str,
+        description: str,
+        solution_text: Optional[str],
+        db: Session,
+    ) -> Dict[str, Any]:
+        """Attach automated ML advisories from WorkflowPerturb, US IMSR, and Microsoft GUIDE."""
+        advisory: Dict[str, Any] = {}
+        combined_lower = f"{object_tag} {type_tag} {service_tag} {problem_tag} {description}".lower()
+
+        # 1. Microsoft GUIDE security triage advisory (if model loaded)
+        if any(k in combined_lower for k in ["security", "credential", "malware", "phishing", "breach", "unauthorized", "alert"]):
+            triage = microsoft_guide_service.predict_triage(
+                alert_title=description[:200] or problem_tag,
+                category=problem_tag,
+            )
+            advisory["guide_triage"] = triage
+            if triage.get("model_trained"):
+                db.add(
+                    AuditLog(
+                        incident_id=inc_id,
+                        agent_name="GUIDESecuritySolver",
+                        action="GUIDE_TRIAGE_ADVISORY",
+                        details=(
+                            f"Predicted Grade={triage['predicted_incident_grade']}, "
+                            f"Action={triage['recommended_action_grouped']}"
+                        ),
+                    )
+                )
+
+        # 2. US IMSR preparedness & resource advisory for emergency/field/containment incidents
+        if any(k in combined_lower for k in ["emergency", "wildfire", "fieldresource", "containment", "imsr", "gacc"]):
+            if us_imsr_service.is_available():
+                forecast = us_imsr_service.predict_preparedness_and_resources()
+                advisory["imsr_forecast"] = forecast
+                rec = forecast.get("recommended_resources", {})
+                db.add(
+                    AuditLog(
+                        incident_id=inc_id,
+                        agent_name="USIMSRSolver",
+                        action="IMSR_RESOURCE_ADVISORY",
+                        details=(
+                            f"Predicted PL-{forecast.get('predicted_preparedness_level')}, "
+                            f"Recommended Personnel={rec.get('personnel')}, Crews={rec.get('crews')}, "
+                            f"Engines={rec.get('engines')}, Helicopters={rec.get('helicopters')}"
+                        ),
+                    )
+                )
+
+        # 3. WorkflowPerturb robustness check on auto-reused solutions
+        if solution_text:
+            steps = [s.strip() for s in solution_text.replace(";", "\n").splitlines() if s.strip()]
+            stress = workflow_perturb_service.stress_test_workflow(
+                steps=steps,
+                perturbation_type="missing_step",
+                perturbation_percent=30,
+                workflow_name=f"{inc_id} Auto-Reused Playbook",
+            )
+            advisory["workflow_robustness"] = stress["metrics"]
+            db.add(
+                AuditLog(
+                    incident_id=inc_id,
+                    agent_name="WorkflowPerturbSolver",
+                    action="PLAYBOOK_RESILIENCE_SCORED",
+                    details=(
+                        f"30% missing_step stress test: GraphF1={stress['metrics']['graph_f1']}, "
+                        f"Grade={stress['resilience_grade']}"
+                    ),
+                )
+            )
+
+        return advisory
 
     def calculate_productivity_rate(self, db: Session, service: str, problem: str) -> float:
         """
@@ -198,6 +283,9 @@ class IncidentAgent(BaseAgent):
                     details=f"Exact match found with {best_match['id']} (Score: {best_match['score']:.1f}). Solution auto-applied.",
                 )
             )
+            advisory = self._run_dataset_advisory(
+                inc_id, object_tag, type_tag, service_tag, problem_tag, description, solution_text, db
+            )
             db.commit()
 
             return {
@@ -209,11 +297,15 @@ class IncidentAgent(BaseAgent):
                 "score": best_match["score"],
                 "exact_matches": exact_matches,
                 "possible_matches": possible_matches,
+                "dataset_advisory": advisory,
                 "message": f"Exact match found ({best_match['id']}). Solution automatically applied.",
             }
 
         else:
             # Case B: No Exact Match -> Forward to Diagnostic Agent
+            advisory = self._run_dataset_advisory(
+                inc_id, object_tag, type_tag, service_tag, problem_tag, description, None, db
+            )
             diagnostic_agent = registry.get("DiagnosticAgent")
             if diagnostic_agent and diagnostic_agent.is_connected:
                 diag_result = diagnostic_agent.diagnose_and_route(incident, db, possible_matches)
@@ -228,6 +320,7 @@ class IncidentAgent(BaseAgent):
                     "sla_minutes": incident.sla_allowed_time_minutes,
                     "exact_matches": [],
                     "possible_matches": possible_matches,
+                    "dataset_advisory": advisory,
                     "message": "No exact match found. Forwarded to Diagnostic Agent for triage and Support Agent assignment.",
                 }
             else:
